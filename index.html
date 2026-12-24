@@ -126,7 +126,7 @@ h1{margin:0;font:800 clamp(44px,14vw,64px)/1 Unbounded,system-ui,sans-serif;lett
  <section class="fan" aria-labelledby="fan-h">
   <h2 id="fan-h">Hear from ZeeBi</h2>
   <p>ZeeBi is the AI artist who sings for BillyZ.</p>
-  <form id="join" method="post" hidden>
+  <form id="join" method="post" target="_blank" hidden>
    <label for="email">Get new songs by email</label>
    <input id="email" name="email_address" type="email" autocomplete="email" placeholder="you@example.com" required>
    <button type="submit">Join the list</button>
@@ -147,8 +147,8 @@ h1{margin:0;font:800 clamp(44px,14vw,64px)/1 Unbounded,system-ui,sans-serif;lett
 </div>
 <script>
 {
- // Kit form number. The sign-up box stays hidden until this is filled in.
- const KIT_FORM_ID='';
+ // Kit form number.
+ const KIT_FORM_ID='10376955';
  if(KIT_FORM_ID){const f=document.getElementById('join');f.action=`https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`;f.hidden=false}
  const g=document.getElementById('stars');let s=7,out='';
  const r=()=>{s=(s*9301+49297)%233280;return s/233280};
