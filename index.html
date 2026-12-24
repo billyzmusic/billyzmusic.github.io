@@ -126,10 +126,11 @@ h1{margin:0;font:800 clamp(44px,14vw,64px)/1 Unbounded,system-ui,sans-serif;lett
  <section class="fan" aria-labelledby="fan-h">
   <h2 id="fan-h">Hear from ZeeBi</h2>
   <p>ZeeBi is the AI artist who sings for BillyZ.</p>
-  <form id="join" method="post" target="_blank" hidden>
+  <form id="join" method="post" hidden>
    <label for="email">Get new songs by email</label>
    <input id="email" name="email_address" type="email" autocomplete="email" placeholder="you@example.com" required>
    <button type="submit">Join the list</button>
+   <p id="joined" role="status" hidden>Check your email and tap the button to confirm. If it isn't there, look in spam.</p>
    <p class="small">You'll get an email asking you to confirm. Unsubscribe any time.</p>
   </form>
   <p class="write">Got something to say? <a href="mailto:billyzoffical%2Bzeebi@gmail.com?subject=Hello%20ZeeBi">Email ZeeBi</a> and you'll get a reply.</p>
@@ -149,7 +150,13 @@ h1{margin:0;font:800 clamp(44px,14vw,64px)/1 Unbounded,system-ui,sans-serif;lett
 {
  // Kit form number.
  const KIT_FORM_ID='10376955';
- if(KIT_FORM_ID){const f=document.getElementById('join');f.action=`https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`;f.hidden=false}
+ if(KIT_FORM_ID){const f=document.getElementById('join');f.action=`https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`;f.hidden=false;
+  // Sign up without leaving the page. If that fails, submit the form the normal way.
+  f.addEventListener('submit',async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;
+   try{const r=await fetch(f.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});
+    if(!r.ok||(await r.json()).status!=='success')throw 0;
+    document.getElementById('joined').hidden=false;btn.textContent='Nearly there'}
+   catch(err){btn.disabled=false;f.submit()}})}
  const g=document.getElementById('stars');let s=7,out='';
  const r=()=>{s=(s*9301+49297)%233280;return s/233280};
  for(let i=0;i<70;i++){out+=`<circle cx="${(r()*400).toFixed(1)}" cy="${(r()*240).toFixed(1)}" r="${(r()*1.3+.2).toFixed(2)}" opacity="${(r()*.7+.3).toFixed(2)}"/>`}
