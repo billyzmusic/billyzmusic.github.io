@@ -41,6 +41,13 @@ h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font:400
 .video .ic{width:56px;height:56px;border-radius:10px;background:#ff3b3b}
 .links .single{display:grid;justify-items:center;gap:0;padding:0 0 14px;background:none;border:0;border-radius:0;text-align:center;font-weight:400}
 .links .single:hover{background:none}
+.listen{display:grid;gap:10px;justify-items:center;margin:-4px 0 18px}
+.listen button{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;min-height:52px;padding:0 18px;border-radius:26px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Outfit,system-ui,sans-serif;cursor:pointer;position:relative;overflow:hidden}
+.listen button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--cy)}
+.listen .pi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mag);font-size:12px}
+.listen .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08)}
+.listen .bar i{display:block;height:100%;width:0;background:var(--mag)}
+.links .listen a.mail{display:inline;min-height:0;padding:2px 4px;background:none;border:0;border-radius:6px;color:var(--dim);font-size:14px;text-decoration:underline}
 .title{font-size:clamp(32px,10vw,44px);line-height:1.1;font-weight:300;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase}
 .line{margin-top:8px;color:var(--dim);font-size:16px}
 .cta{width:100%;margin-top:20px;padding:15px 20px;border-radius:999px;background:var(--amb);color:#1c1002;font-weight:600;font-size:18px}
@@ -84,6 +91,11 @@ h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font:400
    <span class="line">A girl's message, picked up by ZeeBi in 2126.</span>
    <span class="cta" id="cta">Pre-save on Spotify</span>
    <span class="when" id="when">Out 15 January 2027</span></a>
+  <div class="listen">
+   <button type="button" id="play" aria-pressed="false"><span class="pi" aria-hidden="true">▶</span> <span id="playlbl">Hear the chorus</span><span class="bar"><i id="prog"></i></span></button>
+   <a class="mail" href="#fan-h">Or get it by email</a>
+   <audio id="chorus" preload="none" src="build-u-up-chorus.m4a"></audio>
+  </div>
   <a class="video" data-song="pillars-video" href="https://youtu.be/3S14F4Ts5Fk" rel="noopener">
    <span class="ic"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="#fff"/></svg></span>
    <span class="lbl"><em>New video</em>Pillars of Creation<small>Official Music Video</small></span><span class="go">›</span></a>
@@ -154,14 +166,19 @@ h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font:400
  if(new Date()>=new Date(2027,0,15)){document.getElementById('cta').textContent='Listen now';document.getElementById('when').textContent='Out now'}
  // ?song=maybe puts that song first in the list. ?from=tiktok says where the visitor came from.
  const q=new URLSearchParams(location.search),clean=v=>(v||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
- const from=clean(q.get('from'))||'direct',want=clean(q.get('song')),nav=document.querySelector('.links');
+ const from=clean(q.get('from')||q.get('src'))||'direct',want=clean(q.get('song')),nav=document.querySelector('.links');
  const pick=want&&[...nav.querySelectorAll('.song')].find(a=>a.dataset.song===want);
- if(pick)nav.querySelector('.single').after(pick);
+ if(pick)(nav.querySelector('.listen')||nav.querySelector('.single')).after(pick);
  // Where visitors came from and what they tapped, no cookies. Page visits are counted by count.js below.
  const COUNT_CODE='billyzmusic';
  const count=p=>{if(COUNT_CODE)navigator.sendBeacon(`https://${COUNT_CODE}.goatcounter.com/count?p=${encodeURIComponent(p)}&e=true&rnd=${Date.now()}`)};
  count(`visit/${from}`);
  nav.addEventListener('click',e=>{const a=e.target.closest('a');if(a)count(`tap/${a.dataset.song||new URL(a.href).hostname.replace('www.','')}/${from}`)});
+ // Chorus preview: plays only when tapped.
+ const au=document.getElementById('chorus'),pb=document.getElementById('play'),pl=document.getElementById('playlbl'),pg=document.getElementById('prog');
+ pb.addEventListener('click',()=>{if(au.paused){au.play().then(()=>{pb.setAttribute('aria-pressed','true');pb.querySelector('.pi').textContent='❚❚';pl.textContent='Playing the chorus'}).catch(()=>{pl.textContent='Tap again to play'});count(`play/build-u-up/${from}`)}else{au.pause()}});
+ au.addEventListener('pause',()=>{pb.setAttribute('aria-pressed','false');pb.querySelector('.pi').textContent='▶';pl.textContent=au.ended?'Play again':'Hear the chorus'});
+ au.addEventListener('timeupdate',()=>{pg.style.width=(au.currentTime/(au.duration||19)*100)+'%'});
  const b=document.getElementById('copy'),u='https://billyzmusic.github.io';
  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch(e){b.textContent='Press and hold the link below to copy'}setTimeout(()=>b.textContent='Copy link',2500)});
 }
