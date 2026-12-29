@@ -75,7 +75,8 @@ h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font:400
 .fan .small{font-size:14px}
 .fan .write{margin-top:16px;color:var(--ink)}
 .fan a{color:var(--cy);font-weight:600}
-.fan form[hidden]{display:none}
+.fan form[hidden],.fan .early[hidden]{display:none}
+.fan .early{margin-top:14px;color:var(--amb);font-weight:500}
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@ h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font:400
    <span class="when" id="when">Out 15 January 2027</span></a>
   <div class="listen">
    <button type="button" id="play" aria-pressed="false"><span class="pi" aria-hidden="true">▶</span> <span id="playlbl">Hear the chorus</span><span class="bar"><i id="prog"></i></span></button>
-   <a class="mail" href="#fan-h">Or get it by email</a>
+   <a class="mail" id="mail" href="#fan-h">Or get it by email</a>
    <audio id="chorus" preload="none" src="build-u-up-chorus.m4a"></audio>
   </div>
   <a class="video" data-song="pillars-video" href="https://youtu.be/3S14F4Ts5Fk" rel="noopener">
@@ -131,6 +132,7 @@ h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font:400
  <section class="fan" aria-labelledby="fan-h">
   <h2 id="fan-h">Hear from ZeeBi</h2>
   <p>ZeeBi sings for BillyZ.</p>
+  <p class="early" id="early" hidden>Join the list and hear all of Build U Up on 14 January, a day before it's out.</p>
   <form id="join" method="post" hidden>
    <label for="email">Get new songs by email</label>
    <input id="email" name="email_address" type="email" autocomplete="email" placeholder="you@example.com" required>
@@ -164,6 +166,8 @@ h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font:400
    catch(err){btn.disabled=false;f.submit()}})}
  // Build U Up switches itself from pre-save to listen on release day.
  if(new Date()>=new Date(2027,0,15)){document.getElementById('cta').textContent='Listen now';document.getElementById('when').textContent='Out now'}
+ // List members hear Build U Up a day early. The offer goes away when that email is due, 14 January (UK time).
+ if(new Date()<new Date('2027-01-14T00:00:00Z')){document.getElementById('early').hidden=false;document.getElementById('mail').textContent='Hear it a day early: join the list'}
  // ?song=maybe puts that song first in the list. ?from=tiktok says where the visitor came from.
  const q=new URLSearchParams(location.search),clean=v=>(v||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
  const from=clean(q.get('from')||q.get('src'))||'direct',want=clean(q.get('song')),nav=document.querySelector('.links');
